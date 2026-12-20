@@ -45,7 +45,7 @@ jobs:
       run: |
         apt-get update
         apt-get install -qq -y git zip make fonts-open-sans xvfb python3
-        ln -s /openscad/openscad /usr/bin/openscad
+        ln -s /usr/local/bin/openscad /usr/bin/openscad
 
     - uses: actions/checkout@v7
       with:
