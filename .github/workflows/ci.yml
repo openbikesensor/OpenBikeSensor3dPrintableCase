@@ -36,6 +36,13 @@ jobs:
     # could use a container with sq tools already installed
        image: openscad/openscad:trixie
     steps:
+    - name: Install build dependencies
+      # git must be present before checkout, otherwise actions/checkout falls
+      # back to the REST API which does not support submodules
+      run: |
+        apt-get update
+        apt-get install -qq -y git zip make fonts-open-sans openscad xvfb python3
+
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
@@ -72,11 +79,6 @@ jobs:
       uses: metcalfc/changelog-generator@v5.0.1
       with:
         mytoken: ${{ secrets.GITHUB_TOKEN }}
-
-    - name: Install build dependencies
-      run: |
-        apt-get update
-        apt-get install -qq -y zip make fonts-open-sans openscad xvfb python3
 
     - name: Build case
       # xvfb-run required for thumbnails
