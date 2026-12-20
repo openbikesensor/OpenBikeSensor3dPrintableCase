@@ -134,7 +134,7 @@ if (logo_generate_templates) {
     }
     mirror([1, 0, 0])
     translate([-108, -72-72, 0])
-    load_svg(str("../../logo/", logo_name, "/MainCaseLid.svg"));
+    load_svg() import(str("../../logo/", logo_name, "/MainCaseLid.svg"));
   }
 }
 // When changing MainCase outer dimensions, check that the rim does still fit by removing the asterisk:

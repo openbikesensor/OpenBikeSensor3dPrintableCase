@@ -136,13 +136,16 @@ module ScrewHoleM3(depth, head_depth=0, elongation=0) {
   );
 }
 
-module load_svg(filename) {
+// Wrap an `import()` of an SVG. The import must stay in the calling file,
+// because newer OpenSCAD versions resolve relative paths against the file
+// containing the `import()` statement.
+module load_svg() {
   // some SVG produce strange geometry. This is a bit slower but fixes the issues.
   if (fix_svg) {
-    offset(delta = epsilon) import(filename);
+    offset(delta = epsilon) children();
   }
   else {
-    import(filename);
+    children();
   }
 }
 

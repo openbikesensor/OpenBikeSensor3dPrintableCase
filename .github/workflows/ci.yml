@@ -44,7 +44,8 @@ jobs:
       # back to the REST API which does not support submodules
       run: |
         apt-get update
-        apt-get install -qq -y git zip make fonts-open-sans openscad xvfb python3
+        apt-get install -qq -y git zip make fonts-open-sans xvfb python3
+        ln -s /usr/local/bin/openscad /usr/bin/openscad
 
     - uses: actions/checkout@v7
       with:

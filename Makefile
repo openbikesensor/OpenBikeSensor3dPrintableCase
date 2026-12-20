@@ -1,8 +1,8 @@
 OPENSCAD=/usr/bin/openscad
 OPENSCAD_OPTIONS=-q
 STL_SORTER=lib/sort_stl.py
-IMAGE_OPTIONS=--imgsize=1024,768 --colorscheme "Tomorrow Night" --render true -D orient_for_printing=false
-THUMBNAIL_OPTIONS=--imgsize=400,300 --colorscheme "Tomorrow Night" --render true -D fast=true -D orient_for_printing=false
+IMAGE_OPTIONS=--imgsize=1024,768 --colorscheme "Tomorrow Night" --render -D orient_for_printing=false
+THUMBNAIL_OPTIONS=--imgsize=400,300 --colorscheme "Tomorrow Night" --render -D fast=true -D orient_for_printing=false
 LARGE_DISPLAY_OPTIONS=-D DisplayCaseTop_pcb_width=28.0 -D DisplayCaseTop_pcb_height=28.0 -D DisplayCase_outer_width=31.5
 LOGO_USE_PREBUILD=true
 
