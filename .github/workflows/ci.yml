@@ -32,6 +32,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      # create the release, upload the zip and push the preview images
+      contents: write
     container:
     # could use a container with sq tools already installed
        image: openscad/openscad:trixie
