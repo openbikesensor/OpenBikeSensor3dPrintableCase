@@ -12,6 +12,15 @@ SRCS=$(wildcard src/*/*.scad)
 STLS=$(patsubst src/%.scad,export/%.stl,$(SRCS))
 PNGS=$(patsubst src/%.scad,render/%.png,$(SRCS))
 THUMBNAILS=$(patsubst src/%.scad,render/thumbnails/%.png,$(SRCS))
+
+PRO_STL_SRCS=$(wildcard src/ProCase/*.stl)
+PRO_STLS=$(patsubst src/ProCase/%.stl,export/ProCase/%.stl,$(PRO_STL_SRCS))
+PRO_PNGS=$(patsubst src/ProCase/%.stl,render/ProCase/%.png,$(PRO_STL_SRCS))
+PRO_THUMBNAILS=$(patsubst src/ProCase/%.stl,render/thumbnails/ProCase/%.png,$(PRO_STL_SRCS))
+STLS += $(PRO_STLS)
+PNGS += $(PRO_PNGS)
+THUMBNAILS += $(PRO_THUMBNAILS)
+
 LARGE_DISPLAY_PARTS=Top Bottom
 LARGE_DISPLAY_STLS=$(addprefix export/DisplayCase/DisplayCase,$(addsuffix Large.stl,$(LARGE_DISPLAY_PARTS)))
 LARGE_DISPLAY_THUMBNAILS=$(addprefix render/thumbnails/DisplayCase/DisplayCase,$(addsuffix Large.png,$(LARGE_DISPLAY_PARTS)))
@@ -47,6 +56,18 @@ render/%.png: src/%.scad
 render-all : $(PNGS)
 
 thumbnails: $(THUMBNAILS)
+
+export/ProCase/%.stl: src/ProCase/%.stl
+	@mkdir -p $(shell dirname $@)
+	cp $< $@
+
+render/ProCase/%.png: src/ProCase/%.stl lib/stl_preview.scad
+	@mkdir -p $(shell dirname $@)
+	$(OPENSCAD) --viewall $(OPENSCAD_OPTIONS) $(IMAGE_OPTIONS) -D 'stl_file="$(abspath $<)"' -o $@ lib/stl_preview.scad
+
+render/thumbnails/ProCase/%.png: src/ProCase/%.stl lib/stl_preview.scad
+	@mkdir -p $(shell dirname $@)
+	$(OPENSCAD) --viewall $(OPENSCAD_OPTIONS) $(THUMBNAIL_OPTIONS) -D 'stl_file="$(abspath $<)"' -o $@ lib/stl_preview.scad
 
 render/thumbnails/%.png: src/%.scad
 	@mkdir -p $(shell dirname $@)
