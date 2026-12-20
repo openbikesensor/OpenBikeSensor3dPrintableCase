@@ -36,7 +36,7 @@ jobs:
     # could use a container with sq tools already installed
        image: openscad:latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
         submodules: recursive
@@ -69,9 +69,9 @@ jobs:
     - name: Generate changelog
       id: changelog
       if: ${{ env.OBS_PREPARE_RELEASE == 'true' }}
-      uses: metcalfc/changelog-generator@v4.3.1
+      uses: metcalfc/changelog-generator@v5.0.1
       with:
-        myToken: ${{ secrets.GITHUB_TOKEN }}
+        mytoken: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Install build dependencies
       run: |
@@ -89,7 +89,7 @@ jobs:
         zip --recurse-paths ${{ env.OBS_OUTPUT_FILENAME }} export render
 
     - name: Upload Build Asset
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v7
       with:
         name: obs-${{ env.OBS_VERSION }}
         path: |
@@ -98,14 +98,11 @@ jobs:
 
 
     - name: Create Release
-      id: create_release
       if: ${{ env.OBS_PREPARE_RELEASE == 'true' }}
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      uses: softprops/action-gh-release@v3
       with:
         tag_name: ${{ env.OBS_VERSION }}
-        release_name: ${{ env.OBS_VERSION }}
+        name: ${{ env.OBS_VERSION }}
         body: |
           ![GitHub downloads](https://img.shields.io/github/downloads-pre/openbikesensor/OpenBikeSensorFirmware/${{ env.OBS_VERSION }}/total) ![GitHub commits since release](https://img.shields.io/github/commits-since/openbikesensor/OpenBikeSensorFirmware/${{ github.sha }}?label=commits%20since%20${{ env.OBS_VERSION }})
 
@@ -124,18 +121,9 @@ jobs:
           ## :construction_worker: Changes for developers / internal
         draft: true
         prerelease: true
-
-    - name: Upload case zip
-      id: upload-release-asset
-      if: ${{ env.OBS_PREPARE_RELEASE == 'true' }}
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./${{ env.OBS_OUTPUT_FILENAME }}
-        asset_name: ${{ env.OBS_OUTPUT_FILENAME }}
-        asset_content_type: application/zip
+        target_commitish: ${{ github.sha }}
+        files: ./${{ env.OBS_OUTPUT_FILENAME }}
+        token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Publish preview images
       id: push-preview-images
