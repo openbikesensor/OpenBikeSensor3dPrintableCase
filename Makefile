@@ -3,6 +3,7 @@ OPENSCAD_OPTIONS=-q
 STL_SORTER=lib/sort_stl.py
 IMAGE_OPTIONS=--imgsize=1024,768 --colorscheme "Tomorrow Night" --render true -D orient_for_printing=false
 THUMBNAIL_OPTIONS=--imgsize=400,300 --colorscheme "Tomorrow Night" --render true -D fast=true -D orient_for_printing=false
+LARGE_DISPLAY_OPTIONS=-D DisplayCaseTop_pcb_width=28.0 -D DisplayCaseTop_pcb_height=28.0 -D DisplayCase_outer_width=31.5
 LOGO_USE_PREBUILD=true
 
 SHELL=bash
@@ -11,6 +12,11 @@ SRCS=$(wildcard src/*/*.scad)
 STLS=$(patsubst src/%.scad,export/%.stl,$(SRCS))
 PNGS=$(patsubst src/%.scad,render/%.png,$(SRCS))
 THUMBNAILS=$(patsubst src/%.scad,render/thumbnails/%.png,$(SRCS))
+LARGE_DISPLAY_PARTS=Top Bottom
+LARGE_DISPLAY_STLS=$(addprefix export/DisplayCase/DisplayCase,$(addsuffix Large.stl,$(LARGE_DISPLAY_PARTS)))
+LARGE_DISPLAY_THUMBNAILS=$(addprefix render/thumbnails/DisplayCase/DisplayCase,$(addsuffix Large.png,$(LARGE_DISPLAY_PARTS)))
+STLS += $(LARGE_DISPLAY_STLS)
+THUMBNAILS += $(LARGE_DISPLAY_THUMBNAILS)
 
 LOGOS=$(shell find logo/ -mindepth 1 -maxdepth 1 -type d -not -name template | xargs -L1 basename)
 FILES_WITH_LOGO := MainCase/MainCase MainCase/MainCaseLid
@@ -45,6 +51,19 @@ thumbnails: $(THUMBNAILS)
 render/thumbnails/%.png: src/%.scad
 	@mkdir -p $(shell dirname $@)
 	$(OPENSCAD) --viewall $(OPENSCAD_OPTIONS) $(THUMBNAIL_OPTIONS) -o $@ $<
+
+define large-display-rule
+export/DisplayCase/DisplayCase$(1)Large.stl: src/DisplayCase/DisplayCase$(1).scad
+	@mkdir -p $$(shell dirname $$@)
+	$$(OPENSCAD) $$(OPENSCAD_OPTIONS) $$(LARGE_DISPLAY_OPTIONS) -D orient_for_printing=true -o $$@ $$<
+	$$(STL_SORTER) $$@
+
+render/thumbnails/DisplayCase/DisplayCase$(1)Large.png: src/DisplayCase/DisplayCase$(1).scad
+	@mkdir -p $$(shell dirname $$@)
+	$$(OPENSCAD) --viewall $$(OPENSCAD_OPTIONS) $$(THUMBNAIL_OPTIONS) $$(LARGE_DISPLAY_OPTIONS) -o $$@ $$<
+endef
+
+$(foreach part,$(LARGE_DISPLAY_PARTS),$(eval $(call large-display-rule,$(part))))
 
 render/assembly.gif: assembly.scad $(SRCS)
 	$(OPENSCAD) --animate 60 $(OPENSCAD_OPTIONS) $(IMAGE_OPTIONS) --camera 0,0,0,45,0,60,600 assembly.scad -o render/assembly.png

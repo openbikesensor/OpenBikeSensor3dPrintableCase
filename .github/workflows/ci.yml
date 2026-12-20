@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
     # could use a container with sq tools already installed
-       image: python:3.9
+       image: openscad:latest
     steps:
     - uses: actions/checkout@v4
       with:
@@ -76,7 +76,7 @@ jobs:
     - name: Install build dependencies
       run: |
         apt-get update
-        apt-get install -qq -y zip make fonts-open-sans openscad xvfb
+        apt-get install -qq -y zip make fonts-open-sans openscad xvfb python3
 
     - name: Build case
       # xvfb-run required for thumbnails
